@@ -40,8 +40,15 @@ $note" --no-session-persistence --output-format text \
       --allowedTools "Read" "Grep" "Glob" "Bash(*kioku search*)" "Bash(*kioku todo*)" "Bash(*kioku agenda*)" \
         "Bash(*kioku recap*)" "Bash(*kioku context*)" "Bash(*kioku stale*)" "Bash(cat *)" "Bash(ls *)" \
       --disallowedTools "Edit" "Write" "NotebookEdit" \
-      < /dev/null > "$out/$i.txt" 2> "$out/$i.err" )
+      < /dev/null > "$out/$i.txt" 2> "$out/$i.err"; echo $? > "$out/$i.rc" )
 }
+
+# A failed login answers every question with an error line and no SOURCES; stop before running
+# them all (such answers used to pass the questions the brain has nothing on).
+if ! ( cd "$work" && claude -p "Reply with the single word OK." --no-session-persistence \
+      --output-format text < /dev/null > "$out/preflight.txt" 2>&1 ); then
+  echo "claude -p does not work here:" >&2; cat "$out/preflight.txt" >&2; exit 2
+fi
 while IFS=$'\t' read -r i q; do
   while [ "$(jobs -rp | wc -l)" -ge "$jobs" ]; do wait -n; done
   echo "[$i/$n] $q" >&2
@@ -52,10 +59,10 @@ wait
 while IFS=$'\t' read -r i file q exp; do
   ans="$out/$i.txt"
   src="$(grep -a '^SOURCES:' "$ans" 2>/dev/null | tail -1 | sed 's/^SOURCES: *//')"
-  if [ ! -s "$ans" ]; then
+  if [ ! -s "$ans" ] || [ "$(cat "$out/$i.rc" 2>/dev/null)" != 0 ] || ! grep -aq '^SOURCES:' "$ans"; then
     r=ERROR
   elif [ -z "$exp" ]; then
-    if [ "$src" = "none" ] || [ -z "$src" ]; then r=ok-none; else r=MISS-none; fi
+    if [ "$src" = "none" ]; then r=ok-none; else r=MISS-none; fi
   else
     r=MISS
     IFS='|' read -ra want <<< "$exp"
@@ -67,6 +74,6 @@ while IFS=$'\t' read -r i file q exp; do
 done < "$out/cases.tsv" > "$out/report.txt"
 cat "$out/report.txt"
 c() { grep -c "^$1 " "$out/report.txt"; }
-[ "$(c ERROR)" -gt 0 ] && echo "No answer (see the .err files): $(c ERROR)" | tee -a "$out/report.txt"
+[ "$(c ERROR)" -gt 0 ] && echo "No answer, a failed run or no SOURCES line (see the .txt and .err files): $(c ERROR)" | tee -a "$out/report.txt"
 echo "Answered from a right page: $(c ok)/$(( $(c ok) + $(c MISS) )); said the brain has nothing (when it doesn't): $(c ok-none)/$(( $(c ok-none) + $(c MISS-none) ))" | tee -a "$out/report.txt"
 echo "Answers: $out" >&2
