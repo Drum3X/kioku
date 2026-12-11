@@ -24,6 +24,7 @@ const VERSIONS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-0
 const INSTRUCTIONS: &str = "Kioku is the user's second brain: an Obsidian vault kept by AI agents. The user does not write notes; you keep the records.
 - At the start of a conversation where the user's past, projects, preferences, todos or plans may matter, call `context` once and follow its Core section (how to address the user, language, preferences).
 - Past knowledge: `search` (or `deep_context` for one project or topic), then `read_page` on the hits. Todos: `todo`. Events: `agenda`. What happened lately: `recap`.
+- If you can run the user's local `kioku` CLI (a coding agent on their machine), use it and its skills instead of these tools: writes here are signed with this server's name, not yours.
 - Record without asking, with `record`: decisions, finished work, durable learnings, the user's preferences, open threads. One line each, in the language of the conversation. Not transient details, guesses or transcripts.
 - The user's own notes: something they did or a todo/reminder → `journal_add`; anything else to keep (a link, a thought, a tool) → `capture`. Changes to Core (who the user is) only after asking the user.
 - Never write passwords, API keys, tokens or other secrets; they are refused.

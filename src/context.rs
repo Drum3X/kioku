@@ -203,7 +203,7 @@ pub fn build_parts(vault: &Path, cwd: &Path, source: &str, agent: &str, sync: bo
     add!(&format!("The user's second brain: {v} (rules: {v}/.kioku/SCHEMA.md and personal rules in {v}/AGENTS.md — read before writing to the vault)."));
     add!("The user does not write notes: you record decisions, finished work and durable learnings (kioku skill). Note content follows the source/conversation language; system text is English.");
     let t = util::trace(agent);
-    add!(&format!("You are `{t}` in the records: write daily lines as `- HH:MM [project · {t}] type: text` and end commit messages with the line `Kioku-Agent: {t}`."));
+    add!(&format!("You are `{t}` in the records: write daily lines as `- HH:MM [project · {t}] type: text` and end commit messages with the line `Kioku-Agent: {t}`. Write with the kioku CLI and skills: if Kioku connector tools (record, capture, journal_add) are also loaded, do not write with them, since they sign as the server, not as you."));
     if source == "compact" {
         add!("The conversation was just compacted. If the summary has a \"Kioku: not yet recorded\" section with items, record them now (kioku skill) and commit, then carry on; say it to the user in one line.");
     }
